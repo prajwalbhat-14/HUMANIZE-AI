@@ -1,0 +1,216 @@
+.shell {
+  width: 100%;
+  max-width: 1480px;
+  padding-right: clamp(24px, 4vw, 64px);
+  padding-left: clamp(24px, 4vw, 64px);
+}
+
+.topbar {
+  height: clamp(72px, 6vw, 88px);
+}
+
+.brand {
+  font-size: clamp(17px, 1.3vw, 20px);
+}
+
+.brand-mark {
+  width: clamp(28px, 2vw, 34px);
+  height: clamp(28px, 2vw, 34px);
+}
+
+.hero {
+  padding: clamp(52px, 6vw, 84px) 0 clamp(32px, 4vw, 54px);
+}
+
+.hero h1 {
+  font-size: clamp(46px, 5.5vw, 76px);
+  letter-spacing: clamp(-3px, -0.2vw, -1.5px);
+}
+
+.subtitle {
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+
+.workspace {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(18px, 2vw, 28px);
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(22px, 2.1vw, 32px);
+}
+
+.panel-heading h2 {
+  font-size: clamp(16px, 1.2vw, 19px);
+}
+
+textarea {
+  height: clamp(380px, 34vw, 520px);
+  font-size: clamp(14px, 1vw, 16px);
+}
+
+.settings-grid {
+  gap: clamp(12px, 1.2vw, 18px);
+}
+
+select {
+  min-width: 0;
+  padding: 12px;
+  font-size: clamp(12px, 0.9vw, 14px);
+}
+
+.primary-button {
+  padding: 15px;
+  font-size: clamp(13px, 0.95vw, 15px);
+}
+
+.results {
+  margin-top: clamp(20px, 2vw, 30px);
+}
+
+.final-output {
+  overflow-wrap: anywhere;
+  font-size: clamp(14px, 1vw, 16px);
+}
+
+@media (max-width: 920px) {
+  .shell {
+    max-width: 820px;
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+
+  .hero {
+    padding-top: 52px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  textarea {
+    height: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .shell {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .topbar {
+    height: 64px;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .status {
+    font-size: 10px;
+  }
+
+  .hero {
+    padding: 38px 0 26px;
+  }
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 10vw, 50px);
+    letter-spacing: -1.5px;
+    margin: 15px 0;
+  }
+
+  .subtitle {
+    max-width: 420px;
+    margin: 0 auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .panel {
+    padding: 17px;
+    border-radius: 14px;
+  }
+
+  .panel-heading {
+    gap: 10px;
+  }
+
+  .panel-heading h2 {
+    font-size: 15px;
+  }
+
+  .panel-heading > .muted {
+    font-size: 10px;
+    text-align: right;
+  }
+
+  textarea {
+    height: 260px;
+    padding: 13px;
+    font-size: 14px;
+  }
+
+  .editor-footer .muted {
+    font-size: 10px;
+    text-align: right;
+  }
+
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .settings-grid label {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  select {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+
+  .error {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+  }
+
+  footer {
+    padding: 30px 0 22px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .shell {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  textarea {
+    height: 220px;
+  }
+}
