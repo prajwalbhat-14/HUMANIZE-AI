@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { humanizeText } from './api/humanize';
 
-const initial = { provider: 'openai', model: 'gpt-4o-mini', tone: 'natural', temperature: 0.72, passes: 3 };
+const initial = { provider: 'openai', model: 'gpt-4o-mini', tone: 'natural', temperature: 0.72, passes: 3, review_citations: false };
 
 export default function App() {
   const [text, setText] = useState('');
@@ -49,6 +49,10 @@ export default function App() {
           <label>Tone<select value={settings.tone} onChange={e => update('tone',e.target.value)}><option value="natural">Natural</option><option value="simpler">Simpler</option><option value="academic">Academic</option><option value="casual">Casual</option><option value="professional">Professional</option></select></label>
           <label>Processing passes<select value={settings.passes} onChange={e => update('passes',Number(e.target.value))}><option value="1">1 · Quick edit</option><option value="2">2 · Balanced</option><option value="3">3 · Thorough</option></select></label>
         </div>
+        <label className="citation-review-option">
+          <input type="checkbox" checked={settings.review_citations} onChange={e => update('review_citations', e.target.checked)} />
+          <span className="citation-review-copy"><strong>Review citation needs</strong><small>Flag claims that may need sources. Advisory only; uses one extra model request.</small></span>
+        </label>
         <div className="temperature"><div className="range-label"><label htmlFor="temperature">Creativity</label><strong>{Number(settings.temperature).toFixed(2)}</strong></div><input id="temperature" type="range" min="0.4" max="1" step="0.01" value={settings.temperature} onChange={e => update('temperature',Number(e.target.value))}/><div className="range-ends"><span>More precise</span><span>More expressive</span></div></div>
         <button className="primary-button" type="submit" disabled={loading || !text.trim()}>{loading ? <><span className="spinner"/> Improving your writing...</> : <>✦ Improve my writing <span>→</span></>}</button>
         {error && <div className="error">{error}</div>}
@@ -59,6 +63,11 @@ export default function App() {
     {result && <section className="results panel">
       <div className="panel-heading"><div><span className="step">03</span><h2>Your improved text</h2></div><button className="copy-button" onClick={() => copy(result.final)}>Copy result ↗</button></div>
       <div className="final-output">{result.final}</div>
+      {result.citation_review && <section className="citation-review-results" aria-labelledby="citation-review-title">
+        <h3 id="citation-review-title">Citation and attribution notes</h3>
+        <p>Advisory only: verify claims and sources yourself. This does not check plagiarism or validate existing references.</p>
+        <pre>{result.citation_review}</pre>
+      </section>}
       <div className="pass-list"><h3>Processing stages</h3>{result.passes.map((pass,i)=><details key={pass.name}><summary><span>{String(i+1).padStart(2,'0')}</span>{pass.name}<b>View output +</b></summary><p>{pass.output}</p></details>)}</div>
     </section>}
     <footer>HUMANIZEAI <span>·</span> A writing improver, not a detector-evasion guarantee.</footer>

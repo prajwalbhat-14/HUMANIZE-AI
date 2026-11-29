@@ -46,6 +46,7 @@ npm start
 ## API
 - `GET /api/health`
 - `POST /api/humanize` with `text`, `provider`, `model`, `tone`, `temperature`, and `passes`.
+- Optional `review_citations: true` requests an advisory review of claims that may need sources. This makes one extra model request, does not verify references, and is not a plagiarism check.
 
 ## Project layout
 ```

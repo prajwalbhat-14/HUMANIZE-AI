@@ -27,6 +27,9 @@ def humanize_route():
     tone = data.get("tone", "natural")
     if tone not in ("natural", "simpler", "academic", "casual", "professional"):
         return jsonify({"error": "Invalid tone."}), 400
+    review_citations = data.get("review_citations", False)
+    if not isinstance(review_citations, bool):
+        return jsonify({"error": "review_citations must be a boolean."}), 400
     try:
         temperature = float(data.get("temperature", 0.72))
         passes = int(data.get("passes", 3))
@@ -35,7 +38,7 @@ def humanize_route():
         if passes not in (1, 2, 3):
             raise ValueError("Passes must be 1, 2, or 3.")
         model = data.get("model") or None
-        result = humanize(text, provider, model, tone, temperature, passes)
+        result = humanize(text, provider, model, tone, temperature, passes, include_citation_review=review_citations)
         return jsonify(result)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
