@@ -1,0 +1,124 @@
+batch_id: "t4"
+completed_tasks:
+  - "004-sqlite-writing-history"
+blocked_tasks: []
+required_endpoints:
+  - method: POST
+    path: /api/history
+    source: "tasks.json#004-sqlite-writing-history"
+    status: implemented
+  - method: GET
+    path: /api/history
+    source: "tasks.json#004-sqlite-writing-history"
+    status: implemented
+  - method: GET
+    path: /api/history/<id>
+    source: "tasks.json#004-sqlite-writing-history"
+    status: implemented
+  - method: PATCH
+    path: /api/history/<id>
+    source: "t4 explicit API contract"
+    status: implemented
+  - method: DELETE
+    path: /api/history/<id>
+    source: "tasks.json#004-sqlite-writing-history"
+    status: implemented
+files_changed:
+  "004-sqlite-writing-history":
+    - file: "backend/.env.example"
+      change_type: "modified"
+      description: "Document the optional SQLite history path override."
+    - file: "backend/app.py"
+      change_type: "modified"
+      description: "Initialize the history database and register its API blueprint."
+    - file: "backend/config.py"
+      change_type: "modified"
+      description: "Load and validate the history database path."
+    - file: "backend/database.py"
+      change_type: "created"
+      description: "Initialize SQLite schema and provide configured connections."
+    - file: "backend/routes/history.py"
+      change_type: "created"
+      description: "Implement history create/list/search/read/rename/delete HTTP routes."
+    - file: "backend/services/__init__.py"
+      change_type: "created"
+      description: "Declare the backend services package."
+    - file: "backend/services/history.py"
+      change_type: "created"
+      description: "Validate, search, and persist user-controlled session records."
+    - file: "backend/tests/test_config.py"
+      change_type: "modified"
+      description: "Assert the default local history database location."
+    - file: "backend/tests/test_history.py"
+      change_type: "created"
+      description: "Test CRUD, search, validation, persistence, and input allowlisting."
+    - file: "backend/HISTORY.md"
+      change_type: "created"
+      description: "Document local storage location, retention, privacy, and API routes."
+upstream_artifacts_consumed:
+  "004-sqlite-writing-history":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t2-backend.md"
+      used_for: "App factory, route blueprint, privacy, and test conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t1-tester.md"
+      used_for: "Existing backend behavior and citation review regression baseline."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t0-teamlead.md"
+      used_for: "Approved task graph and safety constraints."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Preserved behavior and local-data/privacy requirements."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#004-sqlite-writing-history"
+      used_for: "Authoritative task contract and acceptance criteria."
+evidence_mapping:
+  "004-sqlite-writing-history":
+    - upstream: "tasks.json#004-sqlite-writing-history requirements"
+      output: "backend/routes/history.py and backend/services/history.py"
+      evidence: "All history API operations passed unit tests and HTTP probes."
+    - upstream: "tasks.json#004-sqlite-writing-history persistence requirements"
+      output: "backend/database.py and backend/app.py"
+      evidence: "Persistence test reopened the same record through a second app instance."
+    - upstream: "tasks.json#004-sqlite-writing-history validation/privacy requirements"
+      output: "backend/services/history.py and backend/tests/test_history.py"
+      evidence: "Input validation, parameterized search, and unknown credential-field rejection tests passed."
+    - upstream: "tasks.json#004-sqlite-writing-history local location/retention requirement"
+      output: "backend/HISTORY.md and backend/.env.example"
+      evidence: "Default location and explicit-delete retention behavior documented."
+    - upstream: "t2-backend.md#Validated Modular Backend Foundation and t1-tester.md#Existing API Compatibility"
+      output: "Existing health, humanize, and citation behavior"
+      evidence: "Full backend suite passed."
+traceability:
+  - requirement: "004-sqlite-writing-history"
+    plan_item: "Safe SQLite-backed draft and writing-session history"
+    task: "004-sqlite-writing-history"
+    files:
+      - "backend/app.py"
+      - "backend/config.py"
+      - "backend/database.py"
+      - "backend/routes/history.py"
+      - "backend/services/history.py"
+      - "backend/tests/test_history.py"
+      - "backend/HISTORY.md"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Frontend history integration and full product build/runtime remain assigned to later tasks."
+test_results:
+  "004-sqlite-writing-history":
+    command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+    passed: 35
+    failed: 0
+    skipped: 0
+    failures: []
+verification:
+  compile_command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m compileall -q app.py config.py database.py routes services tests"
+  compile_exit_code: 0
+  runtime_http_probes:
+    - "GET /api/health -> 200"
+    - "POST /api/history -> 201"
+    - "GET /api/history?search=... -> 200"
+    - "GET /api/history/<id> -> 200"
+    - "PATCH /api/history/<id> -> 200"
+    - "DELETE /api/history/<id> -> 204"
+    - "GET deleted /api/history/<id> -> 404"
+  ignored_sqlite_data: "git check-ignore backend/data/writing_history.sqlite3 passed"
+  frontend_build: "not run; outside task scope"
+  commits_or_pushes: "none"

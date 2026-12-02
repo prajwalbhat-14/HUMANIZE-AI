@@ -1,0 +1,88 @@
+metadata:
+  generated: "2026-11-29T08:49:37Z"
+  source_tasks: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json"
+  batch_scope: "t4 / 004-sqlite-writing-history"
+
+summary:
+  total_tasks: 1
+  completed_tasks: 1
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "004-sqlite-writing-history"
+    description: "Add safe SQLite-backed draft and writing-session history."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/app.py"
+          changes:
+            - change_type: "modified"
+              description: "Initialize history schema and register history routes."
+        - file: "backend/config.py"
+          changes:
+            - change_type: "modified"
+              description: "Add HISTORY_DATABASE_PATH configuration."
+        - file: "backend/database.py"
+          changes:
+            - change_type: "added"
+              description: "Initialize SQLite history schema and connections."
+        - file: "backend/routes/history.py"
+          changes:
+            - change_type: "added"
+              description: "Implement history CRUD and search routes."
+        - file: "backend/services/history.py"
+          changes:
+            - change_type: "added"
+              description: "Validate and persist session content using bound SQL parameters."
+        - file: "backend/tests/test_history.py"
+          changes:
+            - change_type: "added"
+              description: "Cover CRUD, search, validation, allowlisting, and restart persistence."
+        - file: "backend/HISTORY.md"
+          changes:
+            - change_type: "added"
+              description: "Describe local database path, retention, and history API."
+        - file: "backend/.env.example"
+          changes:
+            - change_type: "modified"
+              description: "Show optional database-path configuration."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+        passed: 35
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "compileall passed; isolated HTTP CRUD/search probes passed; no external provider calls."
+    upstream_trace:
+      plan_item: "Core Capabilities — SQLite-backed writing history"
+      requirements:
+        - "Persist original/revised text, mode/tone/provider/model, creation time, and stage outputs."
+        - "Support create/list/search/read/rename/delete with validation and clear user control."
+        - "Keep provider credentials out of storage."
+        - "Document local database location and retention."
+      full_trace: "004-sqlite-writing-history -> SQLite schema and history routes/services -> unit, persistence, security-input, and HTTP runtime tests"
+
+pending_tasks: []
+traceability_chain:
+  - chain_id: "t4-sqlite-writing-history"
+    requirement: "Safe local draft/session persistence and complete history management."
+    plan_phase: "Core Capabilities and App Shell"
+    tasks:
+      - "004-sqlite-writing-history"
+    files:
+      - "backend/database.py"
+      - "backend/routes/history.py"
+      - "backend/services/history.py"
+      - "backend/tests/test_history.py"
+      - "backend/HISTORY.md"
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Frontend history integration is owned by t10; complete product verification is owned by t14."
+  blocking_issues: []

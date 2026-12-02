@@ -1,0 +1,2 @@
+## 2026-11-29T09:06:43Z — devops (t12), routed by coordinator
+HIGH dependency finding: `npm ci` reported 16 HIGH advisories (29 total). Remediate the reported frontend dependency findings using `skill(cve-remediation)` and preserve the requested toolchain. Evidence/report: `.github/modernize/rearchitecture/artifacts/t12-devops.md`. This finding blocks t12 until remediation and a clean re-dispatch.

@@ -1,0 +1,6 @@
+## [t12] Safe Windows startup and shutdown
+- Codebase/domain discoveries: Flask initializes the SQLite history schema during app creation; an explicit `config.load_config()` plus `initialize_history_database()` validates and initializes without making provider calls. React honors `PORT` and `REACT_APP_API_URL`.
+- Wrong assumptions and corrections: Default ports 5000 and 3000 were already occupied. Do not terminate or adopt listeners; refuse the default startup and use explicit alternate ports for isolated verification.
+- Debugging dead-ends and what actually worked: Direct Pester invocation was blocked by the machine execution policy; process-scoped `powershell.exe -ExecutionPolicy Bypass` ran the test suite without changing policy. The Stop script's default parameter could not rely on `$PSScriptRoot` during parameter binding; compute its default after script scope is initialized.
+- Techniques/patterns worth reusing: Track each dedicated service terminal using a unique run marker, PID, and start timestamp. Stop only descendants of a verified terminal, check PID creation identity before termination, and retain state when verification fails. Keep runtime markers under an ignored project-local directory.
+- Learnings consumed: [backend/sqlite-writing-history, backend/modular-flask-api-foundation, frontend/app-shell-navigation]

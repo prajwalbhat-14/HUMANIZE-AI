@@ -1,0 +1,91 @@
+metadata:
+  generated: "2026-11-29T09:04:47Z"
+  source_tasks: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json"
+  batch_scope: "t5 / 005-originality-and-writing-diagnostics"
+
+summary:
+  total_tasks: 1
+  completed_tasks: 1
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "005-originality-and-writing-diagnostics"
+    description: "Provide clearly distinguished originality indicators, citation guidance, and actionable writing diagnostics."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/app.py"
+          changes:
+            - change_type: "modified"
+              description: "Register the analysis API and provider adapter registry."
+        - file: "backend/config.py"
+          changes:
+            - change_type: "modified"
+              description: "Validate the optional similarity provider identifier."
+        - file: "backend/.env.example"
+          changes:
+            - change_type: "modified"
+              description: "Document that no external provider adapter is bundled."
+        - file: "backend/routes/analysis.py"
+          changes:
+            - change_type: "added"
+              description: "Expose validated originality and diagnostics endpoints."
+        - file: "backend/services/analysis.py"
+          changes:
+            - change_type: "added"
+              description: "Implement deterministic local heuristics with explanations and suggestions."
+        - file: "backend/services/similarity_provider.py"
+          changes:
+            - change_type: "added"
+              description: "Define the explicit authorization, disclosure, configuration, and consent boundary."
+        - file: "backend/tests/test_analysis.py"
+          changes:
+            - change_type: "added"
+              description: "Test diagnostics, overlap indicators, advisory citations, validation, and consent."
+        - file: "backend/tests/test_config.py"
+          changes:
+            - change_type: "modified"
+              description: "Verify safe provider configuration defaults and validation."
+      commit_hash: ""
+      pr_link: ""
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+        passed: 54
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "compileall and diff check passed; health and both analysis endpoints returned HTTP 200; no external provider calls."
+    upstream_trace:
+      plan_item: "Analysis and Export APIs plus Unblocked Connections"
+      requirements:
+        - "Compare original and revised text using limited local indicators."
+        - "Identify repeated phrases and possible attribution concerns without claiming verification."
+        - "Offer opt-in citation-needs guidance that does not generate references."
+        - "Return explainable diagnostics for repetition, transitions, filler, sentence variation, readability, clarity, and paragraph flow."
+        - "Require explicit provider configuration and consent, disclose limitations, and avoid live provider calls."
+      full_trace: "005-originality-and-writing-diagnostics -> analysis routes/services and provider seam -> deterministic API tests, full backend suite, compile, and HTTP probes"
+
+pending_tasks: []
+traceability_chain:
+  - chain_id: "t5-originality-and-diagnostics"
+    requirement: "Explainable local writing review and an explicitly gated external-provider extension boundary."
+    plan_phase: "Analysis and Export APIs plus Unblocked Connections"
+    tasks:
+      - "005-originality-and-writing-diagnostics"
+    files:
+      - "backend/routes/analysis.py"
+      - "backend/services/analysis.py"
+      - "backend/services/similarity_provider.py"
+      - "backend/tests/test_analysis.py"
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "The frontend connection is assigned to task 009."
+    - "No external similarity provider is configured or implemented; no external text transfer occurred."
+  blocking_issues: []

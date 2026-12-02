@@ -1,0 +1,100 @@
+batch_id: "t5"
+completed_tasks:
+  - "005-originality-and-writing-diagnostics"
+blocked_tasks: []
+files_changed:
+  "005-originality-and-writing-diagnostics":
+    - file: "backend/app.py"
+      change_type: "modified"
+      description: "Register the analysis blueprint and empty provider adapter registry."
+    - file: "backend/config.py"
+      change_type: "modified"
+      description: "Validate the optional similarity-provider identifier; default to unconfigured."
+    - file: "backend/.env.example"
+      change_type: "modified"
+      description: "Document the optional provider identifier and no bundled adapter."
+    - file: "backend/routes/analysis.py"
+      change_type: "created"
+      description: "Add validated originality and writing-diagnostics endpoints."
+    - file: "backend/services/analysis.py"
+      change_type: "created"
+      description: "Implement deterministic local similarity, citation advice, and diagnostic signals."
+    - file: "backend/services/similarity_provider.py"
+      change_type: "created"
+      description: "Define an authorized, configured, disclosure- and consent-gated adapter boundary."
+    - file: "backend/tests/test_analysis.py"
+      change_type: "created"
+      description: "Test APIs, deterministic findings, validation, and provider-consent boundaries."
+    - file: "backend/tests/test_config.py"
+      change_type: "modified"
+      description: "Test the default and validation of optional provider configuration."
+upstream_artifacts_consumed:
+  "005-originality-and-writing-diagnostics":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t2-backend.md"
+      used_for: "App-factory, blueprint, privacy, validation, and error-handling conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t3-backend.md"
+      used_for: "Staged-writing settings, citation preservation, and opt-in citation-review compatibility."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t0-teamlead.md"
+      used_for: "Safety requirements and retained Mistral-selector constraint."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Product behavior, limited-heuristic labeling, and external-provider deferrals."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#005-originality-and-writing-diagnostics"
+      used_for: "Approved task requirements and acceptance criteria."
+    - artifact: "Pasted text #1.txt"
+      used_for: "Read-only brief, citation integrity, and no detector-evasion/external-score constraints."
+evidence_mapping:
+  "005-originality-and-writing-diagnostics":
+    - upstream: "tasks.json#005-originality-and-writing-diagnostics requirements: original/revised comparison and repeated phrases"
+      output: "backend/services/analysis.py::analyze_originality"
+      evidence: "backend/tests/test_analysis.py; POST /api/originality/analyze -> 200"
+    - upstream: "tasks.json#005-originality-and-writing-diagnostics requirements: citation guidance is opt-in and references are not invented or verified"
+      output: "backend/routes/analysis.py::originality_analysis; backend/services/analysis.py::citation_guidance"
+      evidence: "Citation-advice, cited-quote, and no-reference-generation tests pass; existing humanize citation tests pass."
+    - upstream: "tasks.json#005-originality-and-writing-diagnostics requirements: writing diagnostics with explanations and suggestions"
+      output: "backend/services/analysis.py::analyze_diagnostics"
+      evidence: "Deterministic diagnostic tests; POST /api/diagnostics/analyze -> 200."
+    - upstream: "tasks.json#005-originality-and-writing-diagnostics requirements: authorized provider config, disclosure, consent, and limits"
+      output: "backend/config.py; backend/services/similarity_provider.py"
+      evidence: "Tests cover no configuration, missing adapter, consent required, and explicit consent; no live provider call."
+traceability:
+  - requirement: "Add explainable originality indicators, advisory citation guidance, diagnostics, and explicit provider boundary."
+    plan_item: "Phase 2 — Analysis and Export APIs plus Unblocked Connections"
+    task: "005-originality-and-writing-diagnostics"
+    files:
+      - "backend/app.py"
+      - "backend/config.py"
+      - "backend/routes/analysis.py"
+      - "backend/services/analysis.py"
+      - "backend/services/similarity_provider.py"
+      - "backend/tests/test_analysis.py"
+      - "backend/tests/test_config.py"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "No external similarity provider is bundled or configured; provider integration remains safely deferred."
+  - "Frontend integration is assigned to task 009 and full integrated verification to task 014."
+test_results:
+  "005-originality-and-writing-diagnostics":
+    command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+    passed: 54
+    failed: 0
+    skipped: 0
+    failures: []
+additional_checks:
+  compile_command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m compileall -q app.py config.py database.py humanizer.py routes services tests"
+  compile_exit_code: 0
+  diff_check: "passed"
+  endpoint_probes:
+    - method: "GET"
+      path: "/api/health"
+      status: 200
+      result: "PASS"
+    - method: "POST"
+      path: "/api/originality/analyze"
+      status: 200
+      result: "PASS; local heuristic; provider not configured"
+    - method: "POST"
+      path: "/api/diagnostics/analyze"
+      status: 200
+      result: "PASS; local heuristic"

@@ -27,7 +27,7 @@ Copy `backend\.env.example` to `backend\.env` and add your key:
 ```
 OPENAI_API_KEY=your_key_here
 ```
-The app also supports Ollama at `http://localhost:11434`. Pull a model first, e.g. `ollama pull llama3.2`.
+The frontend defaults to Ollama with the `llama3.2` model, so no OpenAI key is needed for local writing. Ensure Ollama is running at `http://localhost:11434` and pull the model with `ollama pull llama3.2`. OpenAI remains available in the provider settings when a valid API key is configured. Writing preferences are saved in this browser and restored after refresh.
 
 ## Manual start (optional)
 Backend:

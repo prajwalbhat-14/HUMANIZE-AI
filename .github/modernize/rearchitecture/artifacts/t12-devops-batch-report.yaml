@@ -1,0 +1,118 @@
+batch_id: "t12"
+status: "completed"
+completed_tasks:
+  - "012-windows-start-stop-lifecycle"
+blocked_tasks: []
+required_endpoints:
+  - method: GET
+    path: /api/health
+    source: "tasks.json#012-windows-start-stop-lifecycle"
+    status: "implemented-and-runtime-verified"
+files_changed:
+  "012-windows-start-stop-lifecycle":
+    - file: "Run-HumanizeAI.ps1"
+      change_type: "modified"
+      description: "Prepare runtimes/dependencies/configuration and SQLite, launch separate owned service windows, wait for readiness, then open the browser."
+    - file: "Stop-HumanizeAI.ps1"
+      change_type: "created"
+      description: "Validate the run marker/PID/start time and stop only descendants of verified HumanizeAI launch windows."
+    - file: ".gitignore"
+      change_type: "modified"
+      description: "Ignore local lifecycle metadata and dependency setup markers."
+    - file: "tests/Run-HumanizeAI.Tests.ps1"
+      change_type: "created"
+      description: "Test PowerShell parse validity, service readiness ordering, and safe handling of an unrelated PowerShell process."
+upstream_artifacts_consumed:
+  "012-windows-start-stop-lifecycle":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t4-backend.md"
+      used_for: "SQLite startup behavior and backend health/API contract."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend.md"
+      used_for: "Frontend readiness boundary and behavior-preservation expectations."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t0-teamlead.md"
+      used_for: "Approved task graph and safety constraints."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Local operations and validation expectations."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#012-windows-start-stop-lifecycle"
+      used_for: "Authoritative task acceptance criteria."
+    - artifact: "Pasted text #1.txt (read-only user attachment)"
+      used_for: "Windows launch steps, user safety limits, and no-secret/no-commit constraints."
+evidence_mapping:
+  "012-windows-start-stop-lifecycle":
+    - upstream: "tasks.json#012: runtime checks and dependency preparation"
+      output: "Run-HumanizeAI.ps1"
+      evidence: "Python 3.15 and Node.js 24.21.0 detected; pip install -r and npm ci completed; pip check reported no broken requirements."
+    - upstream: "tasks.json#012: configuration and SQLite initialization"
+      output: "Run-HumanizeAI.ps1"
+      evidence: "Configuration validation and history SQLite initialization succeeded without displaying secret values."
+    - upstream: "tasks.json#012: launch both services and wait for readiness"
+      output: "Run-HumanizeAI.ps1"
+      evidence: "Isolated run returned backend health HTTP 200 on 5077 and frontend HTTP 200 on 3077."
+    - upstream: "tasks.json#012: local app startup and configuration"
+      output: "Run-HumanizeAI.ps1 CORS/API port configuration"
+      evidence: "GET /api/health with Origin http://localhost:3077 returned HTTP 200 and Access-Control-Allow-Origin matched the frontend origin."
+    - upstream: "tasks.json#012: safely stop only launched processes"
+      output: "Stop-HumanizeAI.ps1"
+      evidence: "Verified process tree stopped; smoke ports cleared; previously existing processes on ports 5000 and 3000 remained alive."
+    - upstream: "tasks.json#012: prevent local dependencies/data from being tracked"
+      output: ".gitignore"
+      evidence: "git check-ignore passed for runtime state, venv, .env, node_modules, builds, SQLite, and Ollama model paths."
+    - upstream: "t4-backend.md#API Contract"
+      output: "Run-HumanizeAI.ps1 backend readiness check"
+      evidence: "GET /api/health returned 200."
+    - upstream: "t7-frontend.md#Summary"
+      output: "Run-HumanizeAI.ps1 frontend readiness check"
+      evidence: "Frontend root returned 200."
+traceability:
+  - requirement: "012-windows-start-stop-lifecycle"
+    plan_item: "Safe Windows startup and shutdown"
+    task: "012-windows-start-stop-lifecycle"
+    files:
+      - "Run-HumanizeAI.ps1"
+      - "Stop-HumanizeAI.ps1"
+      - ".gitignore"
+      - "tests/Run-HumanizeAI.Tests.ps1"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: "HIGH"
+    message: "npm ci reported 29 dependency advisories: 9 low, 4 moderate, 16 high. No dependency changes were made by t12; remediation and verification remain assigned to t15."
+  - severity: "INFO"
+    message: "Default ports 5000/3000 were already occupied by processes not launched by this run. The launcher refused to adopt/stop them; successful lifecycle smoke testing used isolated ports 5077/3077."
+  - severity: "LOW"
+    message: "Existing backend venv emitted a warning about an incomplete ~ip-26.2.1.dist-info remnant; requirements installation and pip check nevertheless succeeded."
+test_results:
+  "012-windows-start-stop-lifecycle":
+    command: "& powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \"Import-Module Pester; Invoke-Pester -Script '.\\tests\\Run-HumanizeAI.Tests.ps1' -PassThru\""
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []
+verification:
+  parser_check:
+    command: "PowerShell Parser.ParseFile on Run-HumanizeAI.ps1, Stop-HumanizeAI.ps1, tests/Run-HumanizeAI.Tests.ps1"
+    exit_code: 0
+  runtime_startup:
+    command: "& powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\\Run-HumanizeAI.ps1' -NoBrowser -BackendPort 5077 -FrontendPort 3077"
+    exit_code: 0
+    backend_health: "HTTP 200"
+    frontend_root: "HTTP 200"
+    provider_calls: "none"
+    cors_probe: "HTTP 200; Access-Control-Allow-Origin=http://localhost:3077"
+  runtime_shutdown:
+    command: "& powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\\Stop-HumanizeAI.ps1'"
+    exit_code: 0
+    smoke_ports_after_stop: "no listeners on 5077 or 3077"
+    default_port_processes_after_stop: "pre-existing PIDs 13632 and 30484 still alive"
+    lifecycle_state_removed: true
+  default_port_guard:
+    command: "& powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\\Run-HumanizeAI.ps1' -NoBrowser"
+    exit_code: 1
+    result: "Refused because ports 5000 and 3000 were occupied; no existing processes were changed."
+  whitespace_check:
+    command: "git diff --check"
+    exit_code: 0
+  ignored_local_data:
+    command: "git check-ignore .humanizeai/runtime/processes.json backend/.env backend/venv/Scripts/python.exe frontend/node_modules/.package-lock.json frontend/build/index.html backend/data/writing_history.sqlite3 backend/.ollama/models/example"
+    exit_code: 0
+  commits_or_pushes: "none"

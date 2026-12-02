@@ -1,0 +1,111 @@
+batch_id: "t10"
+completed_tasks: []
+blocked_tasks:
+  - task_id: "010-connected-writing-history"
+    reason: "Frontend implementation and focused checks pass, but rename/delete are blocked by backend CORS preflights that omit PATCH and DELETE."
+    required_task_ids:
+      - "004-sqlite-writing-history"
+      - "007-responsive-application-shell"
+files_changed:
+  "010-connected-writing-history":
+    - file: "frontend/src/api/history.js"
+      change_type: "created"
+      description: "Add the configurable history API client for create/list-search/read/rename/delete."
+    - file: "frontend/src/api/history.test.js"
+      change_type: "created"
+      description: "Test service endpoints, request bodies, URL encoding, and error handling."
+    - file: "frontend/src/App.js"
+      change_type: "modified"
+      description: "Connect the history page to saved sessions, including draft/result persistence, search, reopen, rename, explicit delete confirmation, and UI states; file also contains concurrent t8 changes."
+    - file: "frontend/src/Responsive.css"
+      change_type: "modified"
+      description: "Add responsive history form, list, status, and action styles; file also contains concurrent t8 changes."
+    - file: "frontend/src/App.test.js"
+      change_type: "modified"
+      description: "Cover history UI workflows and service integration alongside existing/concurrent studio tests."
+upstream_artifacts_consumed:
+  "010-connected-writing-history":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t4-backend.md"
+      used_for: "History route methods, payload allowlist, response shapes, and stage-output contract."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend.md"
+      used_for: "Existing app shell, navigation, and frontend conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend-batch-report.yaml"
+      used_for: "Prior shell validation and frontend file ownership."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Approved product safety and behavior-preservation requirements."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#010-connected-writing-history"
+      used_for: "Authoritative t10 scope and acceptance criteria."
+    - artifact: "Pasted text #1.txt (read-only brief)"
+      used_for: "Safety boundaries; read-only input was not modified."
+    - artifact: ".github/modernize/rearchitecture/learnings/frontend/app-shell-navigation.md"
+      used_for: "Preserve the studio and use native accessible controls."
+evidence_mapping:
+  "010-connected-writing-history":
+    - upstream: ".github/modernize/rearchitecture/artifacts/t4-backend.md#API Contract"
+      output: "frontend/src/api/history.js"
+      evidence: "Client uses the documented route methods, JSON wrappers, and `sessions`/`session` response shapes; API service tests passed."
+    - upstream: ".github/modernize/rearchitecture/artifacts/t4-backend.md#API Contract"
+      output: "frontend/src/App.js and frontend/src/App.test.js"
+      evidence: "Tests cover allowlisted session fields, draft/result/stage saves, search, reopen/restore, rename, delete confirmation, and UI states."
+    - upstream: ".github/modernize/rearchitecture/artifacts/t7-frontend.md#Summary"
+      output: "frontend/src/App.js and frontend/src/Responsive.css"
+      evidence: "History replaces the shell's unconnected state while preserving existing accessible navigation and studio UI."
+    - upstream: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#010-connected-writing-history requirements"
+      output: "frontend/src/App.test.js"
+      evidence: "17 frontend tests pass; backend history API suite passes 6 tests."
+traceability:
+  - requirement: "010-connected-writing-history"
+    plan_item: "Analysis and Export APIs plus Unblocked Connections"
+    task: "010-connected-writing-history"
+    files:
+      - "frontend/src/api/history.js"
+      - "frontend/src/api/history.test.js"
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+      - "frontend/src/Responsive.css"
+    status: "blocked — frontend ready; backend CORS preflight failure prevents full acceptance"
+protocol_violation: false
+errors:
+  - "PATCH and DELETE CORS preflights from http://localhost:3000 returned HTTP 200 without Access-Control-Allow-Methods; browser rename/delete cannot be accepted until backend CORS allows these methods."
+warnings:
+  - severity: INFO
+    message: "Initial npm invocation from repository root could not locate frontend/package.json; rerun from frontend/ passed."
+  - severity: INFO
+    message: "Initial parallel frontend test/build attempts hit a temporarily incomplete node_modules tree; sequential validation after it stabilized passed."
+  - severity: INFO
+    message: "The shared App.js, App.test.js, and Responsive.css include in-flight t8 work as well as this task's history changes."
+test_results:
+  "010-connected-writing-history":
+    command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+    passed: 17
+    failed: 0
+    skipped: 0
+    failures: []
+build:
+  command: "Set-Location frontend; & npm.cmd run build"
+  passed: true
+  notes: "Production frontend compiled successfully."
+backend_contract_tests:
+  command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -p test_history.py -v"
+  passed: 6
+  failed: 0
+  skipped: 0
+endpoint_probes:
+  - method: OPTIONS
+    path: "/api/history/test-id"
+    requested_method: PATCH
+    origin: "http://localhost:3000"
+    status: 200
+    result: "FAIL — Access-Control-Allow-Methods absent"
+  - method: OPTIONS
+    path: "/api/history/test-id"
+    requested_method: DELETE
+    origin: "http://localhost:3000"
+    status: 200
+    result: "FAIL — Access-Control-Allow-Methods absent"
+diff_check: "PASS"
+generated_files:
+  frontend_build_ignored: true
+  frontend_node_modules_ignored: true
+external_provider_calls: "None"
+commit_or_push: "None"

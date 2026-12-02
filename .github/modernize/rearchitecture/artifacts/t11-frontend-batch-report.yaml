@@ -1,0 +1,128 @@
+batch_id: "t11"
+completed_tasks:
+  - "011-connected-document-exports"
+blocked_tasks: []
+required_endpoints:
+  - method: POST
+    path: /api/export
+    source: ".github/modernize/rearchitecture/artifacts/t6-backend.md#POST /api/export"
+    status: implemented
+files_changed:
+  "011-connected-document-exports":
+    - file: "frontend/src/api/export.js"
+      change_type: "created"
+      description: "POST validated current or saved-content export requests and return the backend-generated attachment blob and filename."
+    - file: "frontend/src/api/export.test.js"
+      change_type: "created"
+      description: "Test request contract, attachment response, safe fallback name, and server-side validation errors."
+    - file: "frontend/src/App.js"
+      change_type: "modified"
+      description: "Add format controls for the current draft or result and saved-session original/revised selections; trigger browser downloads and show accessible status/errors."
+    - file: "frontend/src/Responsive.css"
+      change_type: "modified"
+      description: "Style export controls and responsive layout for current and saved writing."
+    - file: "frontend/src/App.test.js"
+      change_type: "modified"
+      description: "Test current and saved export workflows, browser download handling, selected content, and accessible error reporting."
+upstream_artifacts_consumed:
+  "011-connected-document-exports":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t6-backend.md"
+      used_for: "POST /api/export contract, accepted formats, current-text and saved-session selection, and backend-generated download behavior."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t6-backend-batch-report.yaml"
+      used_for: "Exact request/response behavior and TXT, DOCX, PDF, and saved-content endpoint verification evidence."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend.md"
+      used_for: "Existing app shell, preserved studio/citation review behavior, UI style, and regression expectations."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Behavior preservation, citation integrity, privacy, and project validation requirements."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#011-connected-document-exports"
+      used_for: "Approved export UI acceptance criteria and dependency graph."
+    - artifact: "Read-only Pasted text #1.txt attachment"
+      used_for: "Formatting and citation-preservation constraints; not edited."
+evidence_mapping:
+  "011-connected-document-exports":
+    - upstream: "tasks.json#011-connected-document-exports formats and current/saved selection"
+      output: "frontend/src/App.js; frontend/src/api/export.js"
+      evidence: "Current draft/original/revised selections send exact text; saved original/revised selections send session_id and selection; all three formats are offered."
+    - upstream: "t6-backend.md#POST /api/export"
+      output: "frontend/src/api/export.js; frontend/src/api/export.test.js"
+      evidence: "Client uses POST JSON with Content-Type application/json, consumes the response blob and Content-Disposition filename, and surfaces backend errors."
+    - upstream: "tasks.json#011-connected-document-exports accessible errors and downloaded backend content"
+      output: "frontend/src/App.test.js"
+      evidence: "UI tests verify selected payloads, browser download receives the exact service-returned blob and filename, and failed requests render role=alert."
+    - upstream: "t6-backend-batch-report.yaml#verification.endpoint_probes"
+      output: "backend POST /api/export responses"
+      evidence: "This run's Flask test-client probes returned 200 for TXT/DOCX/PDF with expected MIME types, Content-Disposition filenames, exact UTF-8 TXT bytes, DOCX ZIP signature, and PDF signature."
+    - upstream: "t7-frontend.md#Test Results and #Deferred / Boundaries"
+      output: "frontend/src/App.test.js; frontend/src/App.js"
+      evidence: "Full frontend regression suite passed, including existing Mistral selection, opt-in advisory citation review, and writing-studio behavior."
+traceability:
+  - requirement: "Provide accessible current and saved writing export actions for TXT, DOCX, and PDF using backend-generated documents."
+    plan_item: "Analysis and Export UI Connections — connected document exports"
+    task: "011-connected-document-exports"
+    files:
+      - "frontend/src/api/export.js"
+      - "frontend/src/App.js"
+      - "frontend/src/Responsive.css"
+    status: "completed"
+  - requirement: "Preserve selected text and supported heading, paragraph, and reference formatting; report export failures accessibly."
+    plan_item: "Analysis and Export UI Connections — connected document exports"
+    task: "011-connected-document-exports"
+    files:
+      - "frontend/src/api/export.js"
+      - "frontend/src/api/export.test.js"
+      - "frontend/src/App.test.js"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: INFO
+    message: "An earlier complete-suite attempt failed one diagnostics wording assertion; subsequent complete-suite runs passed all 30 tests."
+  - severity: INFO
+    message: "CRA development server startup failed because installed webpack-dev-server rejects the onAfterSetupMiddleware option. The optimized production build passed and the built bundle was served locally with HTTP 200."
+  - severity: INFO
+    message: "Node emitted the existing DEP0176 fs.F_OK deprecation warning during CRA build; compilation succeeded."
+  - severity: INFO
+    message: "No live AI, similarity, or paid-provider calls were made; the backend export route was exercised in-process with Flask's test client. A full browser-to-live-backend session was not run."
+test_results:
+  "011-connected-document-exports":
+    command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+    passed: 30
+    failed: 0
+    skipped: 0
+    failures: []
+focused_test_results:
+  command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand --testNamePattern=export"
+  passed: 6
+  failed: 0
+  skipped: 24
+  failures: []
+verification:
+  build:
+    command: "Set-Location frontend; & npm.cmd run build"
+    passed: true
+    notes: "Create React App optimized production build compiled successfully."
+  backend_export_probes:
+    command: "Flask test client POST /api/export for txt, docx, and pdf with temporary history database"
+    endpoint_probes:
+      - method: POST
+        path: /api/export (format=txt)
+        status: 200
+        result: "PASS; text/plain; exact UTF-8 input bytes; attachment filename present."
+      - method: POST
+        path: /api/export (format=docx)
+        status: 200
+        result: "PASS; OOXML MIME type; ZIP signature; attachment filename present."
+      - method: POST
+        path: /api/export (format=pdf)
+        status: 200
+        result: "PASS; application/pdf; PDF signature; attachment filename present."
+  production_bundle_smoke:
+    command: "Serve frontend/build with Python http.server on 127.0.0.1:3014; GET /"
+    status: 200
+    result: "PASS; temporary server stopped after probe."
+  development_server_smoke:
+    command: "Set-Location frontend; $env:PORT='3014'; & npm.cmd start"
+    status: "BLOCKED"
+    result: "react-scripts start failed before listening: webpack-dev-server rejected the onAfterSetupMiddleware option."
+  external_calls: "None"
+  commit_or_push: "None"

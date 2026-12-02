@@ -1,0 +1,414 @@
+metadata:
+  generated: "2026-11-29T09:20:55Z"
+  source_tasks: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json"
+  last_updated: "2026-11-29T09:20:55Z"
+  batch_scope: "t2 / 002-modular-backend-foundation; t3 / 003-staged-writing-and-style; t7 / 007-responsive-application-shell; t6 / 006-document-export; t8 / 008-connected-writing-studio; t11 / 011-connected-document-exports; t9 / 009-connected-analysis-pages"
+
+summary:
+  total_tasks: 7
+  completed_tasks: 7
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "002-modular-backend-foundation"
+    description: "Establish validated, privacy-conscious backend foundations for the expanded application."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/app.py"
+          changes:
+            - change_type: "modified"
+              description: "Register modular health and humanize blueprints; add app factory and JSON error handling."
+        - file: "backend/config.py"
+          changes:
+            - change_type: "added"
+              description: "Validate CORS, server, logging, and payload-size configuration."
+        - file: "backend/routes/health.py"
+          changes:
+            - change_type: "added"
+              description: "Keep the existing health response."
+        - file: "backend/routes/__init__.py"
+          changes:
+            - change_type: "added"
+              description: "Establish the route package for modular API blueprints."
+        - file: "backend/routes/humanize.py"
+          changes:
+            - change_type: "added"
+              description: "Preserve humanize API behavior and validate request fields."
+        - file: "backend/tests/test_app.py"
+          changes:
+            - change_type: "modified"
+              description: "Cover API compatibility, validation, CORS, limits, and safe provider errors."
+        - file: "backend/tests/test_config.py"
+          changes:
+            - change_type: "added"
+              description: "Cover configuration defaults and invalid values."
+        - file: ".gitignore"
+          changes:
+            - change_type: "modified"
+              description: "Keep local data and runtime/model files out of version control."
+      pr_link: ""
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+        passed: 21
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "compileall and runtime probes for GET /api/health and mocked POST /api/humanize also passed; no live provider call."
+    upstream_trace:
+      plan_item: "Backend phase — validated modular API areas"
+      requirements:
+        - "Backward-compatible health and writing endpoints"
+        - "Validation, body limits, consistent errors, CORS/configuration"
+        - "Privacy-conscious handling of provider credentials and user text"
+      full_trace: "002-modular-backend-foundation → backend API/config modules → backend unit tests and runtime endpoint probes"
+
+  - task_id: "003-staged-writing-and-style"
+    description: "Expand editing into configurable student/research and professional writing workflows."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/humanizer.py"
+          changes:
+            - change_type: "modified"
+              description: "Add six writing-quality stages, style/context prompts, preservation constraints, and per-stage output-length enforcement."
+        - file: "backend/routes/humanize.py"
+          changes:
+            - change_type: "modified"
+              description: "Validate and forward writing settings and stages 1–6 while preserving legacy passes and citation review."
+        - file: "backend/tests/test_app.py"
+          changes:
+            - change_type: "modified"
+              description: "Test staged API settings, bounds, backward compatibility, and safe output-length errors."
+        - file: "backend/tests/test_humanizer.py"
+          changes:
+            - change_type: "modified"
+              description: "Test six-stage output, style prompts, integrity rules, and output-length enforcement."
+      pr_link: ""
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+        passed: 37
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "compileall and local HTTP GET /api/health plus mocked POST /api/humanize probes passed; no live provider calls."
+    upstream_trace:
+      plan_item: "Backend capabilities — configurable staged writing and style controls"
+      requirements:
+        - "Support student/research and professional writing use cases."
+        - "Return selected stage output from one through six stages."
+        - "Validate requested writing style, language, length, temperature, formality, creativity, and preservation settings."
+        - "Preserve existing API and citation-review behavior and do not fabricate sources or claims."
+      full_trace: "003-staged-writing-and-style → backend writing route and service → 37 passing backend tests plus local HTTP probes"
+
+  - task_id: "007-responsive-application-shell"
+    description: "Expand the current responsive studio into the requested HumanizeAI application pages."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "frontend/src/App.js"
+          changes:
+            - change_type: "modified"
+              description: "Add eight-page navigation, student/research and professional tone entry points, dashboard, honest analysis/history empty states, settings summary, and accessible navigation while retaining the existing studio and citation review."
+        - file: "frontend/src/Responsive.css"
+          changes:
+            - change_type: "modified"
+              description: "Add responsive navigation, page surfaces, mobile scrolling, and visible keyboard focus styles."
+        - file: "frontend/src/App.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Extend UI regression coverage for preserved studio behavior, page navigation, mode tone presets, and truthful analysis/settings states."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+        passed: 5
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Production build passed; development server served HTTP 200 on isolated port 3011. No backend endpoint was modified; API wiring for analysis/history/export remains assigned to downstream tasks."
+    upstream_trace:
+      plan_item: "Core Capabilities and App Shell — responsive application shell"
+      requirements:
+        - "Provide connected navigation and page structures for dashboard, studio, student/research, professional, originality, diagnostics, history, and settings."
+        - "Preserve the existing HumanizeAI writing studio and optional citation-review behavior."
+        - "Use keyboard-accessible controls and responsive desktop/tablet/mobile layouts."
+        - "Do not represent local indicators as definitive or external plagiarism results."
+      full_trace: "007-responsive-application-shell → frontend/src/App.js and frontend/src/Responsive.css → five passing React UI tests, production build, and HTTP 200 runtime smoke check"
+
+  - task_id: "008-connected-writing-studio"
+    description: "Connect the writing studio to staged editing and display stage-by-stage results."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "frontend/src/App.js"
+          changes:
+            - change_type: "modified"
+              description: "Send staged API mode/settings with the legacy passes alias, expose six stages and optional style/preservation controls, and render comparison metrics, reading time, stage results, progress, and provider-aware disclosure."
+        - file: "frontend/src/Responsive.css"
+          changes:
+            - change_type: "modified"
+              description: "Style accessible advanced controls, pending request status, and responsive original/revised comparison."
+        - file: "frontend/src/App.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Cover six-stage settings payload, Mistral/student mode compatibility, professional mode, result metrics, validation, progress, and provider errors."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+        passed: 17
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Final production build passed with only the CRA dependency deprecation notice; frontend direct CRA startup on port 3012 returned HTTP 200. No backend endpoint was modified or live provider called."
+    upstream_trace:
+      plan_item: "Analysis and Export APIs plus Unblocked Connections — connected writing studio"
+      requirements:
+        - "Send student/research and professional modes and one-to-six stage settings to the staged editing API."
+        - "Preserve the current provider, tone, passes, Mistral, and optional citation-review choices."
+        - "Show original/revised text, word and character counts, reading-time estimate, stage outputs, progress, and accessible errors."
+        - "Disclose local Ollama versus cloud-provider text handling and avoid fabricated output or unsafe claims."
+      full_trace: "008-connected-writing-studio → frontend/src/App.js, frontend/src/Responsive.css, and frontend/src/App.test.js → 17 passing React tests, production build, and HTTP 200 runtime smoke check"
+
+  - task_id: "006-document-export"
+    description: "Export writing and references in TXT, DOCX, and PDF formats."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/app.py"
+          changes:
+            - change_type: "modified"
+              description: "Register the export blueprint in the application factory."
+        - file: "backend/routes/export.py"
+          changes:
+            - change_type: "added"
+              description: "Validate direct-text and saved-session export requests and return file attachments."
+        - file: "backend/services/document_exporter.py"
+          changes:
+            - change_type: "added"
+              description: "Render in-memory TXT, DOCX, and PDF with supported heading/reference formatting."
+        - file: "backend/requirements.txt"
+          changes:
+            - change_type: "modified"
+              description: "Add python-docx and ReportLab export dependencies."
+        - file: "backend/tests/test_export.py"
+          changes:
+            - change_type: "added"
+              description: "Test each format, reference preservation, saved-session selection, and validation."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+        passed: 55
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Python compilation and live HTTP probes for TXT/DOCX/PDF plus saved original export passed; no external provider calls. PDF text was asserted at the rendered-story level, not extracted from final bytes."
+    upstream_trace:
+      plan_item: "Analysis and Export APIs plus Unblocked Connections — document export"
+      requirements:
+        - "Export selected original/revised or saved content in TXT, DOCX, and PDF."
+        - "Preserve paragraph, heading, and reference formatting where supported."
+        - "Validate inputs, return clear errors, and do not invent citations or alter source text."
+      full_trace: "006-document-export → export route/service → backend tests, compilation, and live HTTP probes"
+
+  - task_id: "011-connected-document-exports"
+    description: "Connect current and saved writing export controls to TXT, DOCX, and PDF generation."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "frontend/src/api/export.js"
+          changes:
+            - change_type: "added"
+              description: "POST selected current or saved writing to /api/export and return the generated attachment blob and safe filename."
+        - file: "frontend/src/api/export.test.js"
+          changes:
+            - change_type: "added"
+              description: "Verify endpoint payloads, generated attachment metadata, fallback filenames, and accessible backend validation errors."
+        - file: "frontend/src/App.js"
+          changes:
+            - change_type: "modified"
+              description: "Add current-draft/original/revised download controls and saved-session original/revised format actions with accessible status and error feedback."
+        - file: "frontend/src/Responsive.css"
+          changes:
+            - change_type: "modified"
+              description: "Style export selectors, format buttons, notices, saved-session actions, and narrow-screen layout."
+        - file: "frontend/src/App.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Verify current text selection, browser download of returned backend attachment data, saved-session payloads, and accessible export errors."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+        passed: 30
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Production build passed; all three backend export formats returned 200 with the expected MIME type, filename, and TXT/DOCX/PDF signatures from the Flask test client. Production bundle static HTTP smoke returned 200. CRA development server startup remains unavailable because webpack-dev-server rejects onAfterSetupMiddleware."
+    upstream_trace:
+      plan_item: "Analysis and Export UI Connections — connected document exports"
+      requirements:
+        - "Export current text and selected saved-session original or revised content as TXT, DOCX, and PDF."
+        - "Preserve text and supported document formatting by using the backend generator without client-side rewriting."
+        - "Expose accessible status and actionable errors when export requests fail."
+      full_trace: "011-connected-document-exports → frontend export service and accessible current/history controls → frontend API/UI tests, production build, and backend format probes"
+
+  - task_id: "009-connected-analysis-pages"
+    description: "Connect originality analysis and writing diagnostics pages to their real review APIs."
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "frontend/src/api/review.js"
+          changes:
+            - change_type: "added"
+              description: "Post originality and diagnostics requests to their API endpoints with safe response errors."
+        - file: "frontend/src/api/review.test.js"
+          changes:
+            - change_type: "added"
+              description: "Verify endpoint URLs, JSON payloads, response parsing, and API error surfacing."
+        - file: "frontend/src/App.js"
+          changes:
+            - change_type: "modified"
+              description: "Replace analysis placeholders with comparison, citation-advice, diagnostic, loading/error, and consent-gated provider views."
+        - file: "frontend/src/Responsive.css"
+          changes:
+            - change_type: "modified"
+              description: "Style review forms/results and responsive comparison and diagnostic metrics."
+        - file: "frontend/src/App.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Cover API-backed analysis pages, citation opt-in, provider disclosure/consent, and diagnostics success/error states."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+        passed: 30
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Production build passed with existing CRA DEP0176 warning. Runtime probes returned 200 for health/originality/diagnostics and CORS preflight allowed POST. The temporary server and SQLite file were removed; no live provider call was made."
+    upstream_trace:
+      plan_item: "Analysis and Export UI Connections — connected analysis pages"
+      requirements:
+        - "Connect originality and diagnostics pages to backend results and support original/revised comparison."
+        - "Explain findings and suggestions; label local similarity, citation guidance, and diagnostics as limited/advisory."
+        - "Show external-provider details only after the backend identifies an authorized provider and collect explicit consent before sending text."
+      full_trace: "009-connected-analysis-pages → review API client and accessible originality/diagnostics views → API/UI tests, production build, and local API/CORS probes"
+    upstream_artifacts_consumed:
+      - artifact: ".github/modernize/rearchitecture/artifacts/t5-backend.md"
+        used_for: "Originality, citation guidance, diagnostics, provider statuses, and explicit consent contract."
+      - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend.md"
+        used_for: "Existing page shell, editor navigation, safe placeholders, and behavior-preservation expectations."
+      - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+        used_for: "Behavior preservation and product safety boundaries."
+      - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#009-connected-analysis-pages"
+        used_for: "Approved task requirements and safety constraints."
+    evidence_mapping:
+      - upstream: "t5-backend.md#API Contract"
+        output: "frontend/src/api/review.js; frontend/src/App.js"
+        evidence: "API client/UI tests and runtime POST probes for both review endpoints."
+      - upstream: "tasks.json#009-connected-analysis-pages requirements"
+        output: "frontend/src/App.js; frontend/src/Responsive.css; frontend/src/App.test.js"
+        evidence: "Tests cover comparisons, advisory citation guidance, explained diagnostic findings, provider disclosure and consent, loading, and API error states."
+
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "t2-backend-foundation"
+    requirement: "Validated modular API foundation preserving existing writing and citation behavior"
+    plan_phase: "Backend Foundation"
+    tasks:
+      - "002-modular-backend-foundation"
+    files:
+      - "backend/app.py"
+      - "backend/config.py"
+      - "backend/routes/health.py"
+      - "backend/routes/humanize.py"
+      - "backend/tests/test_app.py"
+      - "backend/tests/test_config.py"
+    status: "complete"
+  - chain_id: "t3-staged-writing-and-style"
+    requirement: "Configurable, integrity-preserving writing workflows with one to six stage outputs"
+    plan_phase: "Core Capabilities and App Shell"
+    tasks:
+      - "003-staged-writing-and-style"
+    files:
+      - "backend/humanizer.py"
+      - "backend/routes/humanize.py"
+      - "backend/tests/test_app.py"
+      - "backend/tests/test_humanizer.py"
+    status: "complete"
+  - chain_id: "t7-responsive-application-shell"
+    requirement: "Responsive HumanizeAI page shell with preserved studio and transparent feature status"
+    plan_phase: "Core Capabilities and App Shell"
+    tasks:
+      - "007-responsive-application-shell"
+    files:
+      - "frontend/src/App.js"
+      - "frontend/src/Responsive.css"
+      - "frontend/src/App.test.js"
+    status: "complete"
+  - chain_id: "t8-connected-writing-studio"
+    requirement: "Connect writing modes and controls to staged editing with transparent, stage-by-stage results"
+    plan_phase: "Analysis and Export APIs plus Unblocked Connections"
+    tasks:
+      - "008-connected-writing-studio"
+    files:
+      - "frontend/src/App.js"
+      - "frontend/src/Responsive.css"
+      - "frontend/src/App.test.js"
+    status: "complete"
+  - chain_id: "t6-document-export"
+    requirement: "Export selected writing in TXT, DOCX, and PDF with supported heading and reference formatting"
+    plan_phase: "Analysis and Export APIs plus Unblocked Connections"
+    tasks:
+      - "006-document-export"
+    files:
+      - "backend/app.py"
+      - "backend/routes/export.py"
+      - "backend/services/document_exporter.py"
+      - "backend/requirements.txt"
+      - "backend/tests/test_export.py"
+    status: "complete"
+  - chain_id: "t11-connected-document-exports"
+    requirement: "Connect current and saved writing to backend TXT, DOCX, and PDF export"
+    plan_phase: "Analysis and Export UI Connections"
+    tasks:
+      - "011-connected-document-exports"
+    files:
+      - "frontend/src/api/export.js"
+      - "frontend/src/api/export.test.js"
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+      - "frontend/src/Responsive.css"
+    status: "complete"
+  - chain_id: "t9-connected-analysis-pages"
+    requirement: "Connect originality and diagnostics pages to the analysis APIs without implying definitive results"
+    plan_phase: "Analysis and Export UI Connections"
+    tasks:
+      - "009-connected-analysis-pages"
+    files:
+      - "frontend/src/api/review.js"
+      - "frontend/src/api/review.test.js"
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+      - "frontend/src/Responsive.css"
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Live providers and full integrated frontend/backend workflows were not exercised; no live OpenAI/Ollama request was made."
+    - "Integrated application verification remains assigned to task 014; task 009 review API/UI paths and CORS were verified separately."
+    - "Frontend production build passed; CRA dependencies emitted the Node DEP0176 fs.F_OK deprecation notice."
+    - "No independent PDF reader was available to extract text from final bytes; PDF rendering and story-level reference content/formatting were tested."
+    - "CRA development server startup failed because its installed webpack-dev-server rejects the onAfterSetupMiddleware option; the built production bundle was instead served locally and returned HTTP 200."
+  blocking_issues: []

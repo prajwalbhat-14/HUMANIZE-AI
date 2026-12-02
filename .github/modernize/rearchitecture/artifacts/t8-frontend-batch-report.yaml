@@ -1,0 +1,101 @@
+batch_id: "t8"
+completed_tasks:
+  - "008-connected-writing-studio"
+blocked_tasks: []
+required_endpoints: []
+files_changed:
+  "008-connected-writing-studio":
+    - file: "frontend/src/App.js"
+      change_type: "modified"
+      description: "Wire general, student/research, and professional modes to the staged humanize payload; expose one-to-six stages and optional validated style/preservation settings; show original/revised comparison metrics, reading time, stage outputs, progress, and provider-aware disclosure."
+    - file: "frontend/src/Responsive.css"
+      change_type: "modified"
+      description: "Style advanced writing controls, loading status, and responsive comparison panels."
+    - file: "frontend/src/App.test.js"
+      change_type: "modified"
+      description: "Test staged payloads and outputs, mode selection, settings validation, progress, provider failures, and preserved citation/provider behavior."
+upstream_artifacts_consumed:
+  "008-connected-writing-studio":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t3-backend.md"
+      used_for: "Staged API options, mode names, range of stages, compatibility aliases, and preservation/privacy constraints."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t3-backend-batch-report.yaml"
+      used_for: "Exact backend request validation and mocked endpoint evidence."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend.md"
+      used_for: "Existing writing studio behavior, responsive shell, provider choices, citation review, and accessible navigation."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t7-frontend-batch-report.yaml"
+      used_for: "Prior UI regression baseline and build/runtime verification."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t0-teamlead.md"
+      used_for: "Approved task graph, Mistral compatibility, and execution safety constraints."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Existing behavior, product safety boundaries, and privacy disclosure requirements."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#008-connected-writing-studio"
+      used_for: "Approved t8 requirements and success criteria."
+evidence_mapping:
+  "008-connected-writing-studio":
+    - upstream: "t3-backend.md#POST /api/humanize staged options"
+      output: "frontend/src/App.js#createHumanizePayload"
+      evidence: "App.test.js verifies mode, stages plus matching legacy passes, language, Mistral/provider selection, preservation flags, citation review, and optional style/output-length settings."
+    - upstream: "tasks.json#008-connected-writing-studio requirements"
+      output: "frontend/src/App.js and frontend/src/Responsive.css"
+      evidence: "Tests verify original/revised text, word/character counts, reading-time estimate, stage outputs, request progress, validation errors, and provider errors."
+    - upstream: "t7-frontend.md#existing studio and citation-review behavior"
+      output: "frontend/src/App.js and frontend/src/App.test.js"
+      evidence: "Regression tests retain default provider/tone/passes, Mistral selection, opt-in advisory citation review, and clear provider handling."
+    - upstream: "plan.md#Scope and Safety Boundaries and t0-teamlead.md#Safety and Execution Constraints"
+      output: "frontend/src/App.js"
+      evidence: "Ollama/cloud disclosure remains explicit; no detector-evasion implementation, fabricated references, live provider calls, or claims of verified similarity were added."
+traceability:
+  - requirement: "Connect student/research and professional modes to the staged editing API with one to six visible stages."
+    plan_item: "Analysis and Export APIs plus Unblocked Connections"
+    task: "008-connected-writing-studio"
+    files:
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+    status: "completed"
+  - requirement: "Preserve current provider, tone, passes, Mistral, and opt-in citation-review behavior."
+    plan_item: "Existing behavior and safety boundaries"
+    task: "008-connected-writing-studio"
+    files:
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+    status: "completed"
+  - requirement: "Show original/revised comparison, text metrics, progress, accessible errors, and privacy disclosure."
+    plan_item: "Analysis and Export APIs plus Unblocked Connections"
+    task: "008-connected-writing-studio"
+    files:
+      - "frontend/src/App.js"
+      - "frontend/src/Responsive.css"
+      - "frontend/src/App.test.js"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: INFO
+    message: "The npm start wrapper did not resolve react-scripts in the runtime probe; direct node_modules/.bin/react-scripts.cmd startup succeeded and served HTTP 200 on port 3012."
+  - severity: INFO
+    message: "No live OpenAI/Ollama provider request was made. Frontend API behavior was tested with mocks; the full integrated backend workflow is deferred."
+test_results:
+  "008-connected-writing-studio":
+    command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+    passed: 17
+    failed: 0
+    skipped: 0
+    failures: []
+build:
+  command: "Set-Location frontend; & npm.cmd run build"
+  passed: true
+  warnings:
+    - "Node emitted the CRA dependency deprecation notice DEP0176 (fs.F_OK)."
+runtime_smoke:
+  start_command: "Set-Location frontend; $env:PORT='3012'; $env:BROWSER='none'; & .\\node_modules\\.bin\\react-scripts.cmd start"
+  probe_command: "Invoke-WebRequest -Uri 'http://localhost:3012' -UseBasicParsing -TimeoutSec 10"
+  status: 200
+  result: "PASS; development server was stopped after the probe."
+diff_check:
+  command: "git --no-pager diff --check"
+  result: "PASS"
+generated_files:
+  frontend_build_ignored: true
+  frontend_node_modules_ignored: true
+external_provider_calls: "None"
+commit_or_push: "None"

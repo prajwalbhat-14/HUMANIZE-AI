@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Bounded implementation tasks for expanding HumanizeAI while preserving the existing writing and citation-review behavior.",
+  "tasks": [
+    {
+      "type": "transform",
+      "id": "001-preserve-baseline",
+      "description": "Protect the existing HumanizeAI writing and citation-review workflows before expanding the product.",
+      "reason": "The current single-page app and optional citation review are working behaviors that must remain available throughout the expansion.",
+      "requirements": "Review and extend the current regression tests for GET /api/health, POST /api/humanize, OpenAI/Ollama selection, supported tones and 1–3 passes, stage output, and opt-in citation-needs review. Anchor compatibility to backend/app.py, backend/humanizer.py, frontend/src/App.js, frontend/src/api/humanize.js, backend/tests/test_app.py, and backend/tests/test_humanizer.py; especially preserve the behavior added in commit 0bc302e. Keep the product name exactly HumanizeAI. Keep .env files, virtual environments, node_modules, generated builds, and Ollama model files out of version control; do not read or expose secret values.",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-modular-backend-foundation",
+      "description": "Establish validated, privacy-conscious backend foundations for the expanded application.",
+      "reason": "New product workflows need consistent API contracts and safe configuration without breaking the existing endpoint.",
+      "requirements": "Refactor backend responsibilities into maintainable API areas while retaining the existing /api/health and /api/humanize contracts or providing documented backward-compatible behavior. Apply consistent input validation, request-size limits, error responses, CORS/configuration handling, and privacy-conscious logging. Keep provider credentials server-side in environment configuration, never persist them in SQLite or expose them to the frontend. Add endpoint tests and preserve the existing provider behavior.",
+      "dependencies": [
+        "001-preserve-baseline"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-staged-writing-and-style",
+      "description": "Expand editing into configurable student/research and professional writing workflows.",
+      "reason": "The current three-pass editor and five tones do not cover the requested mode, profile, and six-stage workflows.",
+      "requirements": "Support student/research and professional use cases, selectable processing from one to six stages, and visible output for each selected stage. Add the requested tone/style profiles, optional custom style profile and writing sample, provider/model/language/length/temperature/formality/creativity settings, and toggles to preserve meaning and citations. Keep editing focused on legitimate writing improvement; preserve quotations, references, claims, terminology, and user meaning; do not add unsupported facts, fake experiences, fake citations, intentional errors, or detector-evasion behavior. Preserve compatibility with the current API and citation-review opt-in, and add tests for the supported settings and stage counts.",
+      "dependencies": [
+        "002-modular-backend-foundation"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-sqlite-writing-history",
+      "description": "Add safe SQLite-backed draft and writing-session history.",
+      "reason": "Users need to save, find, reopen, rename, and remove their writing sessions.",
+      "requirements": "Persist session ID, original and revised text, selected mode/tone/provider/model, creation time, and stage outputs. Provide create/list/search/read/rename/delete behavior with safe query handling and clear user control over saved content. Never save API keys or other provider credentials. Add database initialization and tests for CRUD, search, validation, and persistence. Document the local database location and retention behavior.",
+      "dependencies": [
+        "002-modular-backend-foundation"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-originality-and-writing-diagnostics",
+      "description": "Provide clearly distinguished originality indicators, citation guidance, and actionable writing diagnostics.",
+      "reason": "Users need useful review signals without confusing local indicators with verified plagiarism or AI-detection results.",
+      "requirements": "Add API behavior for comparing original and revised text, repeated phrases or suspiciously similar passages, possible unattributed quotations, citation-needs advice, and writing diagnostics such as repetition, transition use, filler, sentence variation, readability, clarity, and paragraph flow. Explain why each finding was raised and give actionable suggestions. Keep local similarity heuristics explicitly limited and distinguish text similarity, citation issues, potential attribution risks, and style diagnostics. Preserve the existing citation review as opt-in advisory guidance; do not invent or validate references. Define an adapter/configuration boundary for authorized external similarity providers, requiring explicit provider configuration and communicating limits; do not scrape Turnitin or claim its score. Add deterministic tests that do not call an external provider.",
+      "dependencies": [
+        "002-modular-backend-foundation",
+        "003-staged-writing-and-style"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-document-export",
+      "description": "Export writing and references in TXT, DOCX, and PDF formats.",
+      "reason": "Users need usable document exports from edited writing and saved sessions.",
+      "requirements": "Provide validated export behavior for TXT, DOCX, and PDF with paragraph, heading, and reference formatting retained where supported. Export the selected original/revised or saved content, return clear errors for unsupported or invalid input, and add tests for each format and representative academic references. Do not add invented citations or modify source text during export.",
+      "dependencies": [
+        "002-modular-backend-foundation",
+        "003-staged-writing-and-style"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "007-responsive-application-shell",
+      "description": "Expand the current responsive studio into the requested HumanizeAI application pages.",
+      "reason": "The current single-page interface cannot expose the requested distinct writing, analysis, history, and settings workflows.",
+      "requirements": "Create a connected, responsive navigation and page structure for dashboard, writing studio, student/research mode, professional mode, originality analysis, writing diagnostics, writing history, and settings. Retain the current studio identity and working responsive layout while avoiding placeholder functionality. Ensure keyboard-accessible controls, loading/empty/error states, and mobile/tablet/desktop behavior. Keep the brand exactly HumanizeAI.",
+      "dependencies": [
+        "002-modular-backend-foundation"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "008-connected-writing-studio",
+      "description": "Connect the writing studio to the expanded editor and display meaningful stage-by-stage results.",
+      "reason": "The new editing capabilities must be usable from the UI, not just exposed by backend APIs.",
+      "requirements": "Connect the studio and both writing modes to the staged-editing API and real provider/model/settings choices. Display each stage's output, original-versus-revised comparison, word/character counts, estimated reading time, progress, copy behavior, and error states. Preserve existing behavior for users selecting the current providers, tones, passes, and optional citation-needs review. Clearly disclose local Ollama versus cloud-provider text handling. Add UI/service tests for success, validation, and provider error cases.",
+      "dependencies": [
+        "003-staged-writing-and-style",
+        "007-responsive-application-shell"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "009-connected-analysis-pages",
+      "description": "Connect originality analysis and writing diagnostics pages to their real review APIs.",
+      "reason": "Analysis results must be functional, explainable, and clearly separated from external verification.",
+      "requirements": "Connect the originality and diagnostics pages to the backend results, support original/revised comparison, and present findings with explanations and actionable suggestions. Label local similarity results as heuristics, citation-needs review as advisory, and diagnostics as non-definitive writing signals. Show external-provider status and limitations only when an authorized provider is explicitly configured. Do not describe results as definitive AI detection, verified plagiarism, Turnitin-equivalent scores, or verified references. Add UI/service tests.",
+      "dependencies": [
+        "005-originality-and-writing-diagnostics",
+        "007-responsive-application-shell"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "010-connected-writing-history",
+      "description": "Connect the history page to SQLite session management.",
+      "reason": "Users need UI controls for their saved drafts and sessions.",
+      "requirements": "Connect history listing, search, reopen, rename, save-draft, and delete actions to the SQLite-backed API. Show empty, loading, success, and error states and provide clear user control over deletion and saved content. Ensure session metadata and stage outputs reload without exposing provider secrets. Add UI/service tests.",
+      "dependencies": [
+        "004-sqlite-writing-history",
+        "007-responsive-application-shell"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "011-connected-document-exports",
+      "description": "Connect document export actions to TXT, DOCX, and PDF generation.",
+      "reason": "Export must work from current and saved writing rather than being a visual-only control.",
+      "requirements": "Provide working export controls for the selected writing and formats TXT, DOCX, and PDF; connect them to the export API, preserve available headings/paragraph/reference formatting, and report errors accessibly. Add tests for UI-to-service behavior and verify downloaded content is generated by the backend.",
+      "dependencies": [
+        "006-document-export",
+        "007-responsive-application-shell"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "012-windows-start-stop-lifecycle",
+      "description": "Provide reliable Windows startup and safe application shutdown.",
+      "reason": "One-click local operation needs to prepare and verify both services and stop only processes it launched.",
+      "requirements": "Update Run-HumanizeAI.ps1 to check Python and Node/npm, create the backend virtual environment, install dependencies when needed, initialize SQLite, verify configuration without displaying secret values, start backend and frontend in separate windows, wait for health/readiness, and open the browser after readiness. Add Stop-HumanizeAI.ps1 that identifies and stops only this application's launched processes, never unrelated Python or Node.js processes. Keep dependency folders, local data, and secrets untracked. Test scripts safely without requiring production credentials.",
+      "dependencies": [
+        "004-sqlite-writing-history",
+        "007-responsive-application-shell"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "013-user-documentation-and-provider-configuration",
+      "description": "Document installation, usage, privacy, and explicitly configured external providers.",
+      "reason": "Users need to understand local operation, cloud data handling, limitations, and configuration before using the expanded features.",
+      "requirements": "Update README.md with current setup and Windows start/stop instructions, configuration, all implemented workflows and endpoints, provider/model/language limitations, database/history controls, export behavior, and privacy disclosure of local versus cloud processing. Document authorized similarity-provider integration as deferred until explicit provider credentials/configuration and consent are available; state that local heuristics are not an external plagiarism check. Explain that citation suggestions are advisory and not verified. Do not claim unrun tests or completed features. Retain HumanizeAI as the exact product name.",
+      "dependencies": [
+        "003-staged-writing-and-style",
+        "004-sqlite-writing-history",
+        "005-originality-and-writing-diagnostics",
+        "006-document-export",
+        "007-responsive-application-shell",
+        "008-connected-writing-studio",
+        "009-connected-analysis-pages",
+        "010-connected-writing-history",
+        "011-connected-document-exports",
+        "012-windows-start-stop-lifecycle"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "014-integrated-build-and-runtime-verification",
+      "description": "Run the complete automated, build, and local runtime verification for HumanizeAI.",
+      "reason": "The expanded application must be validated as an integrated frontend/backend product before completion.",
+      "requirements": "Run backend unit and API tests, frontend tests and production build, and local runtime smoke checks for health, editing with mocks or an available local provider, stage outputs, citation review, diagnostics/originality behavior, SQLite history CRUD/search, and TXT/DOCX/PDF exports. Exercise responsive UI states and test Windows startup/readiness/shutdown without stopping unrelated processes. Fix issues found in scope, rerun affected checks, and record exact commands/results and limitations. Do not make live OpenAI or similarity-provider calls without explicit configuration and authorization; use mocks for those integrations and identify them as deferred. Verify version-control status excludes backend/.env, virtual environments, node_modules, generated builds, SQLite user data, and Ollama model files. Do not describe local heuristics as external or definitive plagiarism checks, or claim any test that was not run.",
+      "dependencies": [
+        "001-preserve-baseline",
+        "002-modular-backend-foundation",
+        "003-staged-writing-and-style",
+        "004-sqlite-writing-history",
+        "005-originality-and-writing-diagnostics",
+        "006-document-export",
+        "007-responsive-application-shell",
+        "008-connected-writing-studio",
+        "009-connected-analysis-pages",
+        "010-connected-writing-history",
+        "011-connected-document-exports",
+        "012-windows-start-stop-lifecycle",
+        "013-user-documentation-and-provider-configuration"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "humanizeai-product-expansion",
+    "projectName": "HumanizeAI",
+    "language": "python",
+    "createdAt": "2026-11-29T12:24:17+05:30",
+    "version": "1.0"
+  }
+}

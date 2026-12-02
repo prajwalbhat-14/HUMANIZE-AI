@@ -1,0 +1,106 @@
+batch_id: "t3"
+completed_tasks:
+  - "003-staged-writing-and-style"
+blocked_tasks: []
+required_endpoints:
+  - method: GET
+    path: /api/health
+    source: "plan.md existing behavior / t1 baseline"
+    status: implemented
+  - method: POST
+    path: /api/humanize
+    source: "003-staged-writing-and-style and t1 baseline"
+    status: implemented
+files_changed:
+  "003-staged-writing-and-style":
+    - file: "backend/humanizer.py"
+      change_type: "modified"
+      description: "Add six-stage writing-quality editing, mode/style preferences, preservation prompts, and output-length enforcement."
+    - file: "backend/routes/humanize.py"
+      change_type: "modified"
+      description: "Validate and forward stages and writing-style settings while retaining legacy passes and citation-review compatibility."
+    - file: "backend/tests/test_app.py"
+      change_type: "modified"
+      description: "Cover API settings, stage bounds, alias compatibility, and length-limit errors."
+    - file: "backend/tests/test_humanizer.py"
+      change_type: "modified"
+      description: "Cover one-to-six stage outputs, writing-style prompts, integrity protections, and output-length enforcement."
+upstream_artifacts_consumed:
+  "003-staged-writing-and-style":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t2-backend.md"
+      used_for: "Flask layering, compatibility contracts, privacy constraints, and service mock seam."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t0-teamlead.md"
+      used_for: "Approved task graph, Mistral compatibility, and safety requirements."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Existing writing behavior, backend phase, and validation boundaries."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#003-staged-writing-and-style"
+      used_for: "Approved task requirements and success criteria."
+evidence_mapping:
+  "003-staged-writing-and-style":
+    - upstream: "tasks.json#003-staged-writing-and-style requirements"
+      output: "backend/routes/humanize.py and backend/humanizer.py"
+      evidence: "API setting validation/forwarding tests and one-through-six-stage tests pass."
+    - upstream: "t2-backend.md#Existing API Compatibility"
+      output: "backend/routes/humanize.py and backend/tests/test_app.py"
+      evidence: "Legacy defaults, passes alias, Mistral forwarding, response, and citation-review opt-in remain covered."
+    - upstream: "plan.md#Scope and Safety Boundaries"
+      output: "backend/humanizer.py and backend/tests/test_humanizer.py"
+      evidence: "Prompts retain facts, meaning, and attribution, disallow fabricated sources and detector/plagiarism evasion; tests assert safeguards."
+traceability:
+  - requirement: "Support student/research and professional workflows with one to six visible processing stages."
+    plan_item: "Backend capabilities"
+    task: "003-staged-writing-and-style"
+    files:
+      - "backend/humanizer.py"
+      - "backend/routes/humanize.py"
+      - "backend/tests/test_humanizer.py"
+    status: "completed"
+  - requirement: "Support requested style, language, length, provider/model, formality/creativity, and preservation settings."
+    plan_item: "Backend capabilities"
+    task: "003-staged-writing-and-style"
+    files:
+      - "backend/routes/humanize.py"
+      - "backend/humanizer.py"
+      - "backend/tests/test_app.py"
+    status: "completed"
+  - requirement: "Preserve legacy API and optional citation-review behavior without detector evasion or invented attribution."
+    plan_item: "Existing behavior and safety boundaries"
+    task: "003-staged-writing-and-style"
+    files:
+      - "backend/routes/humanize.py"
+      - "backend/humanizer.py"
+      - "backend/tests/test_app.py"
+      - "backend/tests/test_humanizer.py"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: INFO
+    message: "No live OpenAI/Ollama provider requests or paid external service calls were made; API probes mocked generation."
+  - severity: INFO
+    message: "Frontend controls/build and integrated flows belong to separate tasks and remain unverified in t3."
+test_results:
+  "003-staged-writing-and-style":
+    command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+    passed: 37
+    failed: 0
+    skipped: 0
+    failures: []
+syntax:
+  command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m compileall -q app.py config.py humanizer.py model_handler.py routes tests"
+  exit_code: 0
+endpoint_probes:
+  - method: GET
+    path: /api/health
+    status: 200
+    result: PASS
+  - method: POST
+    path: /api/humanize
+    status: 200
+    result: PASS
+    details: "Local HTTP runtime probe selected student_research, Ollama/Mistral, six stages, and citation review; generation boundary mocked."
+  - method: POST
+    path: /api/humanize
+    status: 422
+    result: PASS
+    details: "Over-limit generated-stage result returned the generic length guidance without exposing output."

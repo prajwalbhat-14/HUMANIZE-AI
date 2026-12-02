@@ -1,0 +1,68 @@
+metadata:
+  generated: "2026-11-29T09:05:53Z"
+  source_tasks: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json"
+  last_updated: "2026-11-29T09:05:53Z"
+summary:
+  total_tasks: 1
+  completed_tasks: 0
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 0.0
+tasks:
+  - task_id: "010-connected-writing-history"
+    description: "Connect the history page to SQLite session management."
+    status: "blocked"
+    implementation:
+      files_changed:
+        - file: "frontend/src/api/history.js"
+          change_type: "added"
+          description: "History API service for all documented session operations."
+        - file: "frontend/src/api/history.test.js"
+          change_type: "added"
+          description: "Service contract tests."
+        - file: "frontend/src/App.js"
+          change_type: "modified"
+          description: "Connected history UI, CRUD handlers, and state feedback."
+        - file: "frontend/src/App.test.js"
+          change_type: "modified"
+          description: "UI workflow tests for history."
+        - file: "frontend/src/Responsive.css"
+          change_type: "modified"
+          description: "Responsive history styling."
+    verification:
+      build_passed: true
+      test_results:
+        command: "Set-Location frontend; $env:CI='true'; & npm.cmd test -- --watchAll=false --runInBand"
+        passed: 17
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Frontend implementation is ready, but full acceptance is blocked by backend CORS preflights for PATCH and DELETE."
+    upstream_trace:
+      plan_item: "Analysis and Export APIs plus Unblocked Connections"
+      requirements:
+        - "010-connected-writing-history"
+      full_trace: "010-connected-writing-history requirements → t10 frontend history integration → backend CORS acceptance blocked"
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-T10-HISTORY"
+    requirement: "010-connected-writing-history"
+    plan_phase: "Analysis and Export APIs plus Unblocked Connections"
+    plan_item: "010-connected-writing-history"
+    tasks:
+      - "010-connected-writing-history"
+    files:
+      - "frontend/src/api/history.js"
+      - "frontend/src/api/history.test.js"
+      - "frontend/src/App.js"
+      - "frontend/src/App.test.js"
+      - "frontend/src/Responsive.css"
+    status: "partial"
+validation:
+  passed: false
+  errors:
+    - "Browser CORS preflight for PATCH and DELETE lacks Access-Control-Allow-Methods."
+  warnings: []
+  blocking_issues:
+    - "Backend must allow PATCH and DELETE in its CORS configuration, then verify both preflights before t10 can be marked complete."

@@ -1,0 +1,129 @@
+batch_id: "t6"
+completed_tasks:
+  - "006-document-export"
+blocked_tasks: []
+required_endpoints:
+  - method: POST
+    path: /api/export
+    source: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#006-document-export"
+    status: implemented
+files_changed:
+  "006-document-export":
+    - file: "backend/app.py"
+      change_type: "modified"
+      description: "Register the export blueprint in the Flask application factory."
+    - file: "backend/routes/export.py"
+      change_type: "created"
+      description: "Validate direct-text and saved-session export requests and return no-store attachments."
+    - file: "backend/services/document_exporter.py"
+      change_type: "created"
+      description: "Render in-memory UTF-8 TXT, DOCX, and PDF with Markdown heading and bibliography formatting."
+    - file: "backend/requirements.txt"
+      change_type: "modified"
+      description: "Add python-docx>=1.2.0,<2.0 and reportlab>=5.1.0,<6.0."
+    - file: "backend/tests/test_export.py"
+      change_type: "created"
+      description: "Test formats, heading/reference handling, saved-session selection, response headers, and validation."
+upstream_artifacts_consumed:
+  "006-document-export":
+    - artifact: ".github/modernize/rearchitecture/artifacts/t2-backend.md"
+      used_for: "App factory, route blueprint, input bounds, privacy, and error conventions."
+    - artifact: ".github/modernize/rearchitecture/artifacts/t3-backend.md"
+      used_for: "Behavioral compatibility, citation preservation, Mistral selector, and integrity boundaries."
+    - artifact: ".github/modernize/humanizeai-product-expansion/plan.md"
+      used_for: "Approved product scope, privacy, and local validation constraints."
+    - artifact: ".github/modernize/humanizeai-product-expansion/.metadata/tasks.json#006-document-export"
+      used_for: "Task scope and export acceptance criteria."
+    - artifact: "Read-only Pasted text #1.txt attachment"
+      used_for: "Suggested exporter structure and citation-preservation constraints."
+evidence_mapping:
+  "006-document-export":
+    - upstream: "tasks.json#006-document-export supported formats and formatting requirements"
+      output: "backend/services/document_exporter.py and backend/tests/test_export.py"
+      evidence: "TXT bytes are asserted unchanged; DOCX heading, reference text, and hanging indent are asserted; PDF response/signature and common Unicode generation are tested."
+    - upstream: "tasks.json#006-document-export selected original/revised or saved content"
+      output: "backend/routes/export.py and backend/tests/test_export.py"
+      evidence: "Saved history session exports both original and revised selections with exact text."
+    - upstream: "t2-backend.md#Validated Modular Backend Foundation"
+      output: "backend/app.py and backend/routes/export.py"
+      evidence: "Export blueprint is registered; input is bounded; local runtime HTTP POST probes returned 200 for TXT, DOCX, and PDF."
+    - upstream: "t3-backend.md#Existing API Compatibility and #Scope and Safety Boundaries"
+      output: "Existing writing/citation endpoints and full backend suite"
+      evidence: "Existing citation review and Mistral selector regression tests pass; no writing prompts or citation logic were changed."
+traceability:
+  - requirement: "Export selected writing in TXT, DOCX, and PDF while preserving supported paragraph, heading, and reference formatting."
+    plan_item: "Analysis and Export APIs plus Unblocked Connections — document export"
+    task: "006-document-export"
+    files:
+      - "backend/routes/export.py"
+      - "backend/services/document_exporter.py"
+      - "backend/tests/test_export.py"
+    status: "completed"
+  - requirement: "Validate input, support saved original/revised content, return clear errors, and do not invent citations or alter source text."
+    plan_item: "Analysis and Export APIs plus Unblocked Connections — document export"
+    task: "006-document-export"
+    files:
+      - "backend/routes/export.py"
+      - "backend/services/document_exporter.py"
+      - "backend/tests/test_export.py"
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - severity: INFO
+    message: "Frontend export controls remain assigned to t11; endpoint contract was shared with the frontend role."
+  - severity: INFO
+    message: "Dependency CVE review for the new python-docx and ReportLab manifest entries remains assigned to t15."
+  - severity: INFO
+    message: "No independent PDF reader was installed to extract text from the final bytes; PDF generation, signature, Unicode, and story-level reference text/formatting were verified."
+  - severity: INFO
+    message: "No paid or external provider calls were made; full product verification remains assigned to later plan tasks."
+test_results:
+  "006-document-export":
+    command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest discover -s tests -v"
+    passed: 55
+    failed: 0
+    skipped: 0
+    failures: []
+focused_test_results:
+  command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m unittest tests.test_export -v"
+  passed: 9
+  failed: 0
+  skipped: 0
+  failures: []
+verification:
+  compile_command: "Set-Location backend; & .\\venv\\Scripts\\python.exe -m compileall -q app.py config.py database.py humanizer.py model_handler.py routes services tests"
+  compile_exit_code: 0
+  diff_check: "git --no-pager diff --check passed"
+  endpoint_probes:
+    - method: GET
+      path: /api/health
+      status: 200
+      result: PASS
+    - method: POST
+      path: /api/export
+      details: "TXT returned 200, text/plain, and exact UTF-8 source bytes."
+      status: 200
+      result: PASS
+    - method: POST
+      path: /api/export
+      details: "DOCX returned 200, expected OOXML MIME type, and a valid ZIP signature."
+      status: 200
+      result: PASS
+    - method: POST
+      path: /api/export
+      details: "PDF returned 200, application/pdf, and a valid PDF signature."
+      status: 200
+      result: PASS
+    - method: POST
+      path: /api/history
+      details: "Created a test session for the saved-content export probe."
+      status: 201
+      result: PASS
+    - method: POST
+      path: /api/export
+      details: "Exported the saved session's original content with exact UTF-8 bytes."
+      status: 200
+      result: PASS
+  external_calls: "None; no AI or similarity provider requests."
+  server_cleanup: "Temporary local probe server on port 5716 was stopped."
